@@ -1009,10 +1009,12 @@
       document.getElementById('edit-demo-car').addEventListener('click', () => authStep('success'));
       document.getElementById('simple-phone-form').addEventListener('submit', async event => {
         event.preventDefault();
-        const number = document.getElementById('simple-phone').value.trim().replace(/[\s()-]/g, '');
+        let number = document.getElementById('simple-phone').value.trim().replace(/[\s()-]/g, '');
+        if (/^[6-9]\d{9}$/.test(number)) number = '+91' + number;
+        else if (/^91[6-9]\d{9}$/.test(number)) number = '+' + number;
         const error = document.getElementById('simple-phone-error');
         if (!SMS_SENDING_ENABLED) { error.textContent = 'SMS sign-in is disabled in this staging build. No message was sent.'; error.hidden = false; return; }
-        if (!/^\+91[6-9]\d{9}$/.test(number)) { error.textContent = 'Enter an Indian mobile number in international format, starting with +91.'; error.hidden = false; return; }
+        if (!/^\+91[6-9]\d{9}$/.test(number)) { error.textContent = 'Enter a valid 10-digit Indian mobile number, with or without +91.'; error.hidden = false; return; }
         const button = event.currentTarget.querySelector('button[type=submit]'); button.disabled = true; error.hidden = true;
         try {
           if (!verifier) verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {size:'invisible'});
